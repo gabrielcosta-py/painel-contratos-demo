@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Contratos – Demonstração</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--mut:#6b7686;--line:#e3e7ee;--pri:#1f5fa8;--pri2:#9cbfe6;
+--ok:#2f8f5b;--warn:#c98a12;--bad:#c2413b;--ind:#6b7a99;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:#14365f;color:#fff;padding:18px 28px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px}
+header h1{margin:0;font-size:20px;font-weight:600}header .sub{opacity:.75;font-size:12.5px;margin-top:4px}
+nav{display:flex;gap:4px;padding:0 28px;background:#14365f}
+nav button{background:none;border:0;color:#c9d6e8;padding:10px 16px;font:inherit;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-bottom-color:#7fb3f0;font-weight:600}
+nav .badge{background:var(--bad);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:6px}
+main{padding:20px 28px 40px;max-width:1500px;margin:0 auto}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);padding:12px 14px;border-radius:10px;box-shadow:var(--shadow);margin-bottom:16px}
+.filters label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+select,input[type=search]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;min-width:140px}
+input[type=search]{min-width:240px}
+.btn{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.btn:hover{background:#f0f3f8}.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow);border-left:4px solid var(--pri)}
+.kpi .l{font-size:12px;color:var(--mut)}.kpi .v{font-size:24px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--mut);margin-top:2px}
+.kpi.ok{border-left-color:var(--ok)}.kpi.bad{border-left-color:var(--bad)}.kpi.warn{border-left-color:var(--warn)}.kpi.ind{border-left-color:var(--ind)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:var(--card);border-radius:10px;padding:16px;box-shadow:var(--shadow);min-width:0}
+.card h3{margin:0 0 12px;font-size:14.5px;font-weight:600}.card h3 small{font-weight:400;color:var(--mut);margin-left:6px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1000px){.c4,.c5,.c6,.c7,.c8{grid-column:span 12}}
+.hbar{display:grid;grid-template-columns:minmax(90px,170px) 1fr 92px;align-items:center;gap:8px;margin:5px 0;cursor:pointer;font-size:13px}
+.hbar .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .tr{background:#eef2f7;border-radius:4px;height:18px;position:relative;overflow:hidden}
+.hbar .fl{background:var(--pri);height:100%;border-radius:4px}
+.hbar .vl{text-align:right;font-variant-numeric:tabular-nums;color:#34404f}
+.hbar:hover .fl{background:#174a85}.hbar.sel .fl{background:#e08a1e}
+.legend{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.legend div{display:flex;align-items:center;gap:8px;cursor:pointer}.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.donutwrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.vbars{display:flex;align-items:flex-end;gap:6px;height:180px;padding-top:16px;border-bottom:1px solid var(--line)}
+.vb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer}
+.vb .b{width:70%;background:var(--pri);border-radius:3px 3px 0 0;min-height:2px}.vb:hover .b{background:#174a85}.vb.sel .b{background:#e08a1e}
+.vb .n{font-size:11px;color:var(--mut);margin-bottom:3px}
+.vlabels{display:flex;gap:6px}.vlabels span{flex:1;text-align:center;font-size:11px;color:var(--mut);padding-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:#3b4656;background:#f6f8fb;padding:8px;border-bottom:1px solid var(--line);position:sticky;top:0;cursor:pointer;white-space:nowrap;user-select:none}
+th.num,td.num{text-align:right}td{padding:7px 8px;border-bottom:1px solid #eef1f5;vertical-align:top}
+tr:hover td{background:#f9fbfd}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{max-height:640px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.obj{max-width:420px;color:#3b4656}.obj.clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.p-Vigente{background:#e3f3ea;color:var(--ok)}.p-Vencido{background:#fbe6e5;color:var(--bad)}.p-Indeterminado{background:#e9ecf3;color:var(--ind)}
+.p-Vence{background:#fdf1d9;color:#94650a}.p-Inválida{background:#f3e3f7;color:#7a3592}
+.flag{color:var(--bad);font-size:11.5px;display:block;margin-top:2px}
+.list{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.li b{font-weight:600}.li .m{color:var(--mut);font-size:12px}
+.insight{background:#eef5fd;border:1px solid #cfe1f6;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13.5px;line-height:1.55}
+.insight b{color:#14365f}
+.alert{border-left:4px solid var(--bad);background:#fff;border-radius:8px;padding:12px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.alert.w{border-left-color:var(--warn)}.alert.i{border-left-color:var(--pri)}
+.alert h4{margin:0 0 6px;font-size:14px}.alert p{margin:0 0 8px;color:#3b4656}
+.hide{display:none}.muted{color:var(--mut)}.count{color:var(--mut);font-size:12.5px;margin:8px 0}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
+@media print{nav,.filters,.btn{display:none}.tbl{max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Painel de Contratos – Demonstração</h1><div class="sub">Dados 100% fictícios, gerados para demonstração · status recalculado pela data de hoje</div></div>
+  <div class="sub" id="hoje"></div>
+</header>
+<nav>
+  <button class="on" data-tab="painel">Painel</button>
+  <button data-tab="lista">Contratos</button>
+  <button data-tab="alertas">Pontos de atenção<span class="badge" id="nAlert"></span></button>
+  <button data-tab="abas">Abas originais</button>
+</nav>
+<main>
+  <div class="filters" id="filters">
+    <label>Diretoria<select id="fDir"></select></label>
+    <label>Status (recalculado)<select id="fSt"></select></label>
+    <label>Ano de assinatura<select id="fAno"></select></label>
+    <label>Buscar (fornecedor, objeto, representante)<input type="search" id="fQ" placeholder="Ex.: consultoria, Ana, aluguel…"></label>
+    <button class="btn" id="clr">Limpar filtros</button>
+    <button class="btn pri" id="csv">Exportar CSV (filtro atual)</button>
+  </div>
+
+  <section id="t-painel">
+    <div class="kpis" id="kpis"></div>
+    <div class="insight" id="insight"></div>
+    <div class="grid">
+      <div class="card c7"><h3>Valor contratado por diretoria <small>clique para filtrar</small></h3><div id="chDir"></div></div>
+      <div class="card c5"><h3>Contratos por status <small>quantidade · clique para filtrar</small></h3><div id="chSt" class="donutwrap"></div></div>
+      <div class="card c7"><h3>Top 10 fornecedores por valor <small>soma dos contratos</small></h3><div id="chForn"></div></div>
+      <div class="card c5"><h3>Vencimentos próximos <small>vigentes que vencem em até 180 dias</small></h3><div id="chVenc" class="list"></div></div>
+      <div class="card c12"><h3>Contratos assinados por ano <small>quantidade (rótulo) e valor (barra) · clique para filtrar</small></h3><div id="chAno"></div></div>
+    </div>
+  </section>
+
+  <section id="t-lista" class="hide">
+    <div class="card">
+      <div class="count" id="cnt"></div>
+      <div class="tbl"><table id="tb"><thead></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="t-alertas" class="hide"><div id="alertas"></div></section>
+
+  <section id="t-abas" class="hide">
+    <div class="filters" style="margin-top:-4px"><label>Aba<select id="fAba"></select></label><span class="muted" id="abaInfo"></span></div>
+    <div class="card"><div class="tbl"><table id="tbAba"><thead></thead><tbody></tbody></table></div></div>
+  </section>
+</main>
+<footer>Projeto de portfólio · dados fictícios · os valores não numéricos ("Taxas", "-") ficam fora das somas</footer>
+
+<script>
+const DATA={"FLUXO_CONTRATOS": {"hdr": ["QNTD", "DATA DE ASSINATURA", "FORNECEDOR", "VALOR", "REPRESENTANTE", "VENCIMENTO", "DIRETORIA", "OBJETO", "VIGENCIA", "ANO CONTRATO"], "rows": [[1, "2026-07-21", "Horizonte Comunicação Ltda.", 25112.21, "Diego Rocha", "2028-01-12", "SUS", "Estudo técnico setorial", "Vigente", null], [2, "2024-09-14", "Eixo Pesquisas Ltda.", 23375.18, "Ana Souza", "2025-09-14", "COM", "Assessoria de imprensa", "Vencido", null], [3, "2025-03-10", "Prisma Serviços Ltda.", 6500000.0, "Carla Mendes", "2026-09-01", "COM", "Campanha institucional", "Vencido", null], [4, "2025-10-02", "Vetor Soluções Ltda.", 199869.76, "Carla Mendes", "2027-10-02", "JUR", "Parecer regulatório", "Vigente", null], [5, "2025-12-25", "Vetor Advogados Ltda.", 47497.63, "Elisa Prado", "2027-12-25", "PRES", "Assessoria executiva", "Vigente", null], [6, "2025-03-25", "Trilha Engenharia Ltda.", 3878.72, "Carla Mendes", "2026-12-05", "COM", "Produção de conteúdo", "Vigente", null], [7, "2025-08-03", "Orion Soluções Ltda.", 116738.65, "Carla Mendes", "Indeterminado", "JUR", "Programa de compliance", "Indeterminado", null], [8, "2026-06-01", "Horizonte Serviços Ltda.", 430564.08, "Carla Mendes", "2029-05-31", "ADM", "Limpeza e conservação", "Vigente", null], [9, "2024-07-28", "Atlas Pesquisas Ltda.", 132297.86, "Elisa Prado", "31/06/2026", "TEC", "Sistema de gestão de contratos", "Indeterminado", null], [10, "2024-06-22", "Aurora Consultoria Ltda.", 64411.17, "Diego Rocha", "Indeterminado", "TEC", "Licença de software de RH", "Indeterminado", null], [11, "2024-03-14", "Atlas Consultoria Ltda.", 155140.31, "Diego Rocha", "Indeterminado", "SUS", "Relatório de sustentabilidade", "Indeterminado", null], [12, "2025-07-13", "Vértice Serviços Ltda.", 93870.01, "Diego Rocha", "2027-01-04", "EDU", "Organização de cursos", "Vigente", null], [13, "2024-01-04", "Sigma Pesquisas Ltda.", "Taxas", "Bruno Lima", "Indeterminado", "TEC", "Plataforma de pagamentos", "Indeterminado", null], [14, "2025-08-04", "Ápice Advogados Ltda.", 36717.79, "Ana Souza", "2028-08-03", "ADM", "Limpeza e conservação", "Vigente", null], [15, "2025-12-09", "Nova Engenharia Ltda.", 118291.18, "Bruno Lima", "2027-06-02", "COM", "Manutenção do website", "Vigente", null], [16, "2025-05-21", "Cume Tecnologia Ltda.", 1036787.83, "Carla Mendes", "Indeterminado", "COM", "Assessoria de imprensa", "Indeterminado", null], [17, "2025-09-11", "Aurora Pesquisas Ltda.", 244064.72, "Bruno Lima", "2027-03-05", "JUR", "Consultoria jurídica", "Vigente", null], [18, "2025-12-01", "Vetor Engenharia Ltda.", 125610.42, "Carla Mendes", "2027-12-01", "ADM", "Locação de impressoras", "Vigente", null], [19, "2023-08-07", "Ápice Engenharia Ltda.", 77803.02, "Ana Souza", "2024-08-06", "PRES", "Secretariado de frente parlamentar", "Vencido", null], [20, "2026-04-16", "Raiz Soluções Ltda.", 433186.56, "Diego Rocha", "2027-04-16", "COM", "Campanha institucional", "Vigente", null], [21, "2023-03-01", "Trilha Tecnologia Ltda.", 246676.09, "Ana Souza", "2027-01-20", "TEC", "Suporte de TI", "Vigente", null], [22, "2026-02-17", "Sigma Consultoria Ltda.", 219095.23, "Carla Mendes", "2027-08-11", "EDU", "Organização de cursos", "Vigente", null], [23, "2025-10-11", "Cume Soluções Ltda.", 65477.2, "Elisa Prado", "Indeterminado", "SUS", "Relatório de sustentabilidade", "Indeterminado", null], [24, "2025-09-05", "Vetor Tecnologia Ltda.", 149429.5, "Elisa Prado", "Indeterminado", "ADM", "Locação de impressoras", "Indeterminado", null], [25, "2025-03-05", "Nova Soluções Ltda.", 112930.19, "Ana Souza", "2027-03-05", "EDU", "Organização de cursos", "Vigente", null], [26, "2023-01-25", "Vértice Soluções Ltda.", 37809.93, "Carla Mendes", "Indeterminado", "PRES", "Secretariado de frente parlamentar", "Indeterminado", null], [27, "2025-04-23", "Nova Advogados Ltda.", 61257.03, "Elisa Prado", "2026-10-15", "ADM", "Limpeza e conservação", "Vencido", null], [28, "2024-07-04", "Orion Comunicação Ltda.", 101727.1, "Bruno Lima", "2027-07-04", "RI", "Monitoramento legislativo", "Vigente", null], [29, "2024-03-15", "Nexo Pesquisas Ltda.", 94805.9, "Elisa Prado", "2025-09-06", "COM", "Pesquisa de reputação", "Vencido", null], [30, "2024-06-11", "Alfa Pesquisas Ltda.", 44205.69, "Carla Mendes", "Indeterminado", "SUS", "Relatório de sustentabilidade", "Indeterminado", null], [31, "2024-02-04", "Lumen Advogados Ltda.", 256800.68, "Diego Rocha", "Indeterminado", "JUR", "Consultoria jurídica", "Indeterminado", null], [32, "2026-10-16", "Vértice Advogados Ltda.", 194386.34, "Ana Souza", "Indeterminado", "JUR", "Programa de compliance", "Indeterminado", null], [33, "2025-02-20", "Trilha Pesquisas Ltda.", 416384.14, "Carla Mendes", "Indeterminado", "COM", "Manutenção do website", "Indeterminado", null], [34, "2021-12-08", "Nova Serviços Ltda.", 80915.63, "Carla Mendes", "2027-02-28", "COM", "Pesquisa de reputação", "Vigente", null], [35, "2025-05-12", "Vetor Comunicação Ltda.", 207300.82, "Diego Rocha", "2026-11-03", "ADM", "Seguro de vida em grupo", "Vencido", null], [36, "2025-07-17", "Sigma Tecnologia Ltda.", 87538.58, "Diego Rocha", "Indeterminado", "ADM", "Aluguel de escritório", "Indeterminado", null], [37, "2025-01-03", "Vértice Pesquisas Ltda.", 799100.44, "Elisa Prado", "2026-01-03", "COM", "Produção de conteúdo", "Vencido", null], [38, "2024-05-02", "Cume Engenharia Ltda.", 122692.12, "Elisa Prado", "2026-05-02", "JUR", "Parecer regulatório", "Vencido", null], [39, "2021-05-07", "Vértice Tecnologia Ltda.", 90531.85, "Diego Rocha", "2022-10-29", "PRES", "Secretariado de frente parlamentar", "Vencido", null], [40, "2024-05-10", "Faro Pesquisas Ltda.", 169902.47, "Carla Mendes", "2025-11-01", "COM", "Pesquisa de reputação", "Vencido", null], [41, "2024-10-21", "Nova Consultoria Ltda.", 284184.24, "Elisa Prado", "2027-05-10", "COM", "Assessoria de imprensa", "Vigente", null], [42, "2021-03-21", "Alfa Serviços Ltda.", 102030.83, "Diego Rocha", "2022-03-21", "COM", "Produção de conteúdo", "Vencido", null], [43, "2024-02-24", "Delta Comunicação Ltda.", 30429.37, "Carla Mendes", "2027-02-23", "COM", "Assessoria de imprensa", "Vigente", null], [44, "2025-04-24", "Polo Advogados Ltda.", 214619.18, "Carla Mendes", "2026-04-24", "TEC", "Licença de software de RH", "Vencido", null], [45, "2025-08-09", "Trilha Serviços Ltda.", 51590.9, "Carla Mendes", "2027-08-09", "COM", "Campanha institucional", "Vigente", null], [46, "2019-08-03", "Sigma Comunicação Ltda.", 118352.88, "Elisa Prado", "Indeterminado", "ADM", "Locação de impressoras", "Indeterminado", null], [47, "2025-05-12", "Ápice Soluções Ltda.", 152145.42, "Diego Rocha", "2026-11-03", "COM", "Campanha institucional", "Vencido", null], [48, "2019-08-22", "Cume Pesquisas Ltda.", 118064.73, "Carla Mendes", "Indeterminado", "PRES", "Assessoria executiva", "Indeterminado", null], [49, "2024-06-25", "Alfa Advogados Ltda.", 84029.61, "Carla Mendes", "2025-12-17", "RI", "Monitoramento legislativo", "Vencido", null], [50, "2024-10-03", "Horizonte Advogados Ltda.", 87746.25, "Ana Souza", "Indeterminado", "COM", "Campanha institucional", "Indeterminado", null], [51, "2025-11-05", "Vértice Consultoria Ltda.", 74186.01, "Diego Rocha", "2027-04-29", "RI", "Monitoramento legislativo", "Vigente", null], [52, "2025-11-28", "Nexo Soluções Ltda.", 90612.4, "Diego Rocha", "2027-05-22", "JUR", "Parecer regulatório", "Vigente", null], [53, "2024-12-24", "Prisma Tecnologia Ltda.", 195392.07, "Bruno Lima", "2027-12-24", "SUS", "Consultoria ambiental", "Vigente", null], [54, "2025-08-18", "Polo Comunicação Ltda.", 61970.43, "Carla Mendes", "Indeterminado", "PRES", "Assessoria executiva", "Indeterminado", null], [55, "2024-10-07", "Delta Engenharia Ltda.", 103230.24, "Ana Souza", "2027-10-07", "ADM", "Manutenção de ar-condicionado", "Vigente", null], [56, "2025-06-05", "Alfa Tecnologia Ltda.", 263165.66, "Ana Souza", "2026-11-27", "SUS", "Estudo técnico setorial", "Vencido", null], [57, "2025-08-19", "Vetor Serviços Ltda.", 130766.15, "Ana Souza", "2028-08-18", "TEC", "Licença de software de RH", "Vigente", null], [58, "2023-11-04", "Orion Tecnologia Ltda.", 390329.49, "Carla Mendes", "2024-11-03", "COM", "Manutenção do website", "Vencido", null], [59, "2024-02-04", "Delta Serviços Ltda.", 28285.51, "Elisa Prado", "2027-02-03", "TEC", "Suporte de TI", "Vigente", null], [60, "2025-08-09", "Horizonte Consultoria Ltda.", 467322.43, "Bruno Lima", "Indeterminado", "COM", "Pesquisa de reputação", "Indeterminado", null]]}, "2025": {"hdr": ["Ref.", "Data de assinatura", "Fornecedor", "Valor", "Representante", "Vencimento", "Diretoria", "Objeto"], "rows": [[1, "2026-07-21", "Horizonte Comunicação Ltda.", 25112.21, "Diego Rocha", "2028-01-12", "SUS", "Estudo técnico setorial"], [2, "2025-03-10", "Prisma Serviços Ltda.", 6500000.0, "Carla Mendes", "2026-09-01", "COM", "Campanha institucional"], [3, "2025-10-02", "Vetor Soluções Ltda.", 199869.76, "Carla Mendes", "2027-10-02", "JUR", "Parecer regulatório"], [4, "2025-12-25", "Vetor Advogados Ltda.", 47497.63, "Elisa Prado", "2027-12-25", "PRES", "Assessoria executiva"], [5, "2025-03-25", "Trilha Engenharia Ltda.", 3878.72, "Carla Mendes", "2026-12-05", "COM", "Produção de conteúdo"], [6, "2025-08-03", "Orion Soluções Ltda.", 116738.65, "Carla Mendes", "Indeterminado", "JUR", "Programa de compliance"], [7, "2026-06-01", "Horizonte Serviços Ltda.", 430564.08, "Carla Mendes", "2029-05-31", "ADM", "Limpeza e conservação"], [8, "2025-07-13", "Vértice Serviços Ltda.", 93870.01, "Diego Rocha", "2027-01-04", "EDU", "Organização de cursos"], [9, "2025-08-04", "Ápice Advogados Ltda.", 36717.79, "Ana Souza", "2028-08-03", "ADM", "Limpeza e conservação"], [10, "2025-12-09", "Nova Engenharia Ltda.", 118291.18, "Bruno Lima", "2027-06-02", "COM", "Manutenção do website"], [11, "2025-05-21", "Cume Tecnologia Ltda.", 1036787.83, "Carla Mendes", "Indeterminado", "COM", "Assessoria de imprensa"], [12, "2025-09-11", "Aurora Pesquisas Ltda.", 244064.72, "Bruno Lima", "2027-03-05", "JUR", "Consultoria jurídica"], [13, "2025-12-01", "Vetor Engenharia Ltda.", 125610.42, "Carla Mendes", "2027-12-01", "ADM", "Locação de impressoras"], [14, "2026-04-16", "Raiz Soluções Ltda.", 433186.56, "Diego Rocha", "2027-04-16", "COM", "Campanha institucional"], [15, "2026-02-17", "Sigma Consultoria Ltda.", 219095.23, "Carla Mendes", "2027-08-11", "EDU", "Organização de cursos"], [16, "2025-10-11", "Cume Soluções Ltda.", 65477.2, "Elisa Prado", "Indeterminado", "SUS", "Relatório de sustentabilidade"], [17, "2025-09-05", "Vetor Tecnologia Ltda.", 149429.5, "Elisa Prado", "Indeterminado", "ADM", "Locação de impressoras"], [18, "2025-03-05", "Nova Soluções Ltda.", 112930.19, "Ana Souza", "2027-03-05", "EDU", "Organização de cursos"], [19, "2025-04-23", "Nova Advogados Ltda.", 61257.03, "Elisa Prado", "2026-10-15", "ADM", "Limpeza e conservação"], [20, "2026-10-16", "Vértice Advogados Ltda.", 194386.34, "Ana Souza", "Indeterminado", "JUR", "Programa de compliance"], [21, "2025-02-20", "Trilha Pesquisas Ltda.", 416384.14, "Carla Mendes", "Indeterminado", "COM", "Manutenção do website"], [22, "2025-05-12", "Vetor Comunicação Ltda.", 207300.82, "Diego Rocha", "2026-11-03", "ADM", "Seguro de vida em grupo"], [23, "2025-07-17", "Sigma Tecnologia Ltda.", 87538.58, "Diego Rocha", "Indeterminado", "ADM", "Aluguel de escritório"], [24, "2025-01-03", "Vértice Pesquisas Ltda.", 799100.44, "Elisa Prado", "2026-01-03", "COM", "Produção de conteúdo"], [25, "2025-04-24", "Polo Advogados Ltda.", 214619.18, "Carla Mendes", "2026-04-24", "TEC", "Licença de software de RH"], [26, "2025-08-09", "Trilha Serviços Ltda.", 51590.9, "Carla Mendes", "2027-08-09", "COM", "Campanha institucional"], [27, "2025-05-12", "Ápice Soluções Ltda.", 152145.42, "Diego Rocha", "2026-11-03", "COM", "Campanha institucional"], [28, "2025-11-05", "Vértice Consultoria Ltda.", 74186.01, "Diego Rocha", "2027-04-29", "RI", "Monitoramento legislativo"], [29, "2025-11-28", "Nexo Soluções Ltda.", 90612.4, "Diego Rocha", "2027-05-22", "JUR", "Parecer regulatório"], [30, "2025-08-18", "Polo Comunicação Ltda.", 61970.43, "Carla Mendes", "Indeterminado", "PRES", "Assessoria executiva"], [31, "2025-06-05", "Alfa Tecnologia Ltda.", 263165.66, "Ana Souza", "2026-11-27", "SUS", "Estudo técnico setorial"], [32, "2025-08-19", "Vetor Serviços Ltda.", 130766.15, "Ana Souza", "2028-08-18", "TEC", "Licença de software de RH"], [33, "2025-08-09", "Horizonte Consultoria Ltda.", 467322.43, "Bruno Lima", "Indeterminado", "COM", "Pesquisa de reputação"]]}, "Anteriores": {"hdr": ["Ref.", "Data de assinatura", "Fornecedor", "Valor", "Representante", "Vencimento", "Diretoria", "Objeto"], "rows": [[1, "2024-09-14", "Eixo Pesquisas Ltda.", 23375.18, "Ana Souza", "2025-09-14", "COM", "Assessoria de imprensa"], [2, "2024-07-28", "Atlas Pesquisas Ltda.", 132297.86, "Elisa Prado", "31/06/2026", "TEC", "Sistema de gestão de contratos"], [3, "2024-06-22", "Aurora Consultoria Ltda.", 64411.17, "Diego Rocha", "Indeterminado", "TEC", "Licença de software de RH"], [4, "2024-03-14", "Atlas Consultoria Ltda.", 155140.31, "Diego Rocha", "Indeterminado", "SUS", "Relatório de sustentabilidade"], [5, "2024-01-04", "Sigma Pesquisas Ltda.", "Taxas", "Bruno Lima", "Indeterminado", "TEC", "Plataforma de pagamentos"], [6, "2023-08-07", "Ápice Engenharia Ltda.", 77803.02, "Ana Souza", "2024-08-06", "PRES", "Secretariado de frente parlamentar"], [7, "2023-03-01", "Trilha Tecnologia Ltda.", 246676.09, "Ana Souza", "2027-01-20", "TEC", "Suporte de TI"], [8, "2023-01-25", "Vértice Soluções Ltda.", 37809.93, "Carla Mendes", "Indeterminado", "PRES", "Secretariado de frente parlamentar"], [9, "2024-07-04", "Orion Comunicação Ltda.", 101727.1, "Bruno Lima", "2027-07-04", "RI", "Monitoramento legislativo"], [10, "2024-03-15", "Nexo Pesquisas Ltda.", 94805.9, "Elisa Prado", "2025-09-06", "COM", "Pesquisa de reputação"], [11, "2024-06-11", "Alfa Pesquisas Ltda.", 44205.69, "Carla Mendes", "Indeterminado", "SUS", "Relatório de sustentabilidade"], [12, "2024-02-04", "Lumen Advogados Ltda.", 256800.68, "Diego Rocha", "Indeterminado", "JUR", "Consultoria jurídica"], [13, "2021-12-08", "Nova Serviços Ltda.", 80915.63, "Carla Mendes", "2027-02-28", "COM", "Pesquisa de reputação"], [14, "2024-05-02", "Cume Engenharia Ltda.", 122692.12, "Elisa Prado", "2026-05-02", "JUR", "Parecer regulatório"], [15, "2021-05-07", "Vértice Tecnologia Ltda.", 90531.85, "Diego Rocha", "2022-10-29", "PRES", "Secretariado de frente parlamentar"], [16, "2024-05-10", "Faro Pesquisas Ltda.", 169902.47, "Carla Mendes", "2025-11-01", "COM", "Pesquisa de reputação"], [17, "2024-10-21", "Nova Consultoria Ltda.", 284184.24, "Elisa Prado", "2027-05-10", "COM", "Assessoria de imprensa"], [18, "2021-03-21", "Alfa Serviços Ltda.", 102030.83, "Diego Rocha", "2022-03-21", "COM", "Produção de conteúdo"], [19, "2024-02-24", "Delta Comunicação Ltda.", 30429.37, "Carla Mendes", "2027-02-23", "COM", "Assessoria de imprensa"], [20, "2019-08-03", "Sigma Comunicação Ltda.", 118352.88, "Elisa Prado", "Indeterminado", "ADM", "Locação de impressoras"], [21, "2019-08-22", "Cume Pesquisas Ltda.", 118064.73, "Carla Mendes", "Indeterminado", "PRES", "Assessoria executiva"], [22, "2024-06-25", "Alfa Advogados Ltda.", 84029.61, "Carla Mendes", "2025-12-17", "RI", "Monitoramento legislativo"], [23, "2024-10-03", "Horizonte Advogados Ltda.", 87746.25, "Ana Souza", "Indeterminado", "COM", "Campanha institucional"], [24, "2024-12-24", "Prisma Tecnologia Ltda.", 195392.07, "Bruno Lima", "2027-12-24", "SUS", "Consultoria ambiental"], [25, "2024-10-07", "Delta Engenharia Ltda.", 103230.24, "Ana Souza", "2027-10-07", "ADM", "Manutenção de ar-condicionado"], [26, "2023-11-04", "Orion Tecnologia Ltda.", 390329.49, "Carla Mendes", "2024-11-03", "COM", "Manutenção do website"], [27, "2024-02-04", "Delta Serviços Ltda.", 28285.51, "Elisa Prado", "2027-02-03", "TEC", "Suporte de TI"]]}, "Vencidos que ainda pagamos": {"hdr": ["Ref.", "Data de assinatura", "Fornecedor", "Valor", "Representante", "Vencimento", "Diretoria", "Objeto"], "rows": [[1, "2022-05-17", "Pórtico Eventos Ltda.", 420000, "Ana Souza", "2024-05-17", "PRES", "Organização de eventos institucionais"], [2, "2024-09-14", "Eixo Pesquisas Ltda.", 23375.18, "Ana Souza", "2025-09-14", "COM", "Assessoria de imprensa"]]}, "missing": [["2025", "Zênite Pesquisas Ltda.", 180000, "2025-03-10"], ["2025", "Marco Zero Consultoria Ltda.", 95000, "2025-08-02"], ["Vencidos que ainda pagamos", "Pórtico Eventos Ltda.", 420000, "2022-05-17"]]};
+(function(){
+const $=s=>document.querySelector(s);
+const brl=v=>v==null?'—':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const brlK=v=>v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':v>=1e3?'R$ '+(v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:0})+' mil':brl(v);
+const fd=s=>{if(!s)return '—';if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const[a,m,d]=s.split('-');return d+'/'+m+'/'+a};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const today=new Date();today.setHours(0,0,0,0);
+$('#hoje').textContent='Posição em '+today.toLocaleDateString('pt-BR');
+const COLORS={Vigente:'#2f8f5b','Vence em 90 dias':'#c98a12',Vencido:'#c2413b',Indeterminado:'#6b7a99','Data inválida':'#8e44ad'};
+
+// ---- monta registros
+const R=DATA.FLUXO_CONTRATOS.rows.map(r=>{
+  const [q,ass,forn,val,rep,venc,dir,obj,vigOrig]=r;
+  const num=typeof val==='number'?val:null;
+  let st,dv=null,dias=null,inval=false;
+  if(venc==null||venc==='')st='Indeterminado';
+  else if(String(venc).toLowerCase().startsWith('indeterm'))st='Indeterminado';
+  else if(/^\d{4}-\d{2}-\d{2}$/.test(venc)){dv=new Date(venc+'T00:00:00');dias=Math.round((dv-today)/864e5);st=dias<0?'Vencido':(dias<=90?'Vence em 90 dias':'Vigente');}
+  else{st='Data inválida';inval=true;}
+  const stBase=st==='Vence em 90 dias'?'Vigente':st;
+  const diverge=vigOrig&&!inval&&stBase!==vigOrig;
+  return {q,ass,ano:ass?ass.slice(0,4):'s/d',forn:forn||'',val:num,valTxt:num==null?(val??'—'):null,rep:rep||'',venc,dir:dir||'s/d',obj:obj||'',vigOrig:vigOrig||'',st,dias,inval,diverge};
+});
+
+// ---- filtros
+const F={dir:'',st:'',ano:'',q:''};
+const uniq=a=>[...new Set(a)].sort();
+function fillSel(el,vals,label){el.innerHTML='<option value="">'+label+'</option>'+vals.map(v=>'<option>'+esc(v)+'</option>').join('');}
+fillSel($('#fDir'),uniq(R.map(r=>r.dir)),'Todas');
+fillSel($('#fSt'),['Vigente','Vence em 90 dias','Vencido','Indeterminado','Data inválida'],'Todos');
+fillSel($('#fAno'),uniq(R.map(r=>r.ano)).reverse(),'Todos');
+const bind=(id,k)=>$(id).addEventListener('input',e=>{F[k]=e.target.value;render();});
+bind('#fDir','dir');bind('#fSt','st');bind('#fAno','ano');bind('#fQ','q');
+function setF(k,v){F[k]=F[k]===v?'':v;$({dir:'#fDir',st:'#fSt',ano:'#fAno'}[k]).value=F[k];render();}
+$('#clr').onclick=()=>{Object.keys(F).forEach(k=>F[k]='');['#fDir','#fSt','#fAno','#fQ'].forEach(s=>$(s).value='');render();};
+const filt=()=>{const q=norm(F.q);return R.filter(r=>(!F.dir||r.dir===F.dir)&&(!F.st||r.st===F.st)&&(!F.ano||r.ano===F.ano)&&(!q||norm(r.forn+' '+r.obj+' '+r.rep).includes(q)));};
+const sum=a=>a.reduce((s,r)=>s+(r.val||0),0);
+
+// ---- tabs
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['painel','lista','alertas','abas'].forEach(t=>$('#t-'+t).classList.toggle('hide',t!==b.dataset.tab));
+  $('#filters').classList.toggle('hide',b.dataset.tab==='alertas'||b.dataset.tab==='abas');
+});
+
+// ---- KPIs
+function kpis(D){
+  const tot=sum(D),c=s=>D.filter(r=>r.st===s);
+  const vig=D.filter(r=>r.st==='Vigente'||r.st==='Vence em 90 dias'),v90=c('Vence em 90 dias'),ven=c('Vencido'),ind=c('Indeterminado');
+  const k=(cls,l,v,s)=>`<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  $('#kpis').innerHTML=
+    k('','Contratos',D.length,'na seleção atual')+
+    k('','Valor total contratado',brlK(tot),'média '+brlK(tot/Math.max(1,D.filter(r=>r.val!=null).length)))+
+    k('ok','Vigentes',vig.length,brlK(sum(vig)))+
+    k('warn','Vencem em até 90 dias',v90.length,brlK(sum(v90)))+
+    k('bad','Vencidos',ven.length,brlK(sum(ven)))+
+    k('ind','Prazo indeterminado',ind.length,brlK(sum(ind)));
+}
+
+// ---- insight
+function insight(D){
+  const tot=sum(D);if(!D.length){$('#insight').innerHTML='Nenhum contrato na seleção.';return;}
+  const top=[...D].filter(r=>r.val!=null).sort((a,b)=>b.val-a.val)[0];
+  const byDir={};D.forEach(r=>byDir[r.dir]=(byDir[r.dir]||0)+(r.val||0));
+  const dTop=Object.entries(byDir).sort((a,b)=>b[1]-a[1])[0];
+  const ven=D.filter(r=>r.st==='Vencido').length,ind=D.filter(r=>r.st==='Indeterminado').length;
+  $('#insight').innerHTML=`<b>Leitura rápida:</b> o maior contrato (${esc(top.forn)}, ${brlK(top.val)}) representa <b>${(top.val/tot*100).toFixed(0)}%</b> do valor total da seleção, e a diretoria <b>${esc(dTop[0])}</b> concentra <b>${(dTop[1]/tot*100).toFixed(0)}%</b>. `+
+   `${ven} contrato(s) já passaram do vencimento e ${ind} não têm prazo definido: são os pontos para revisar primeiro (veja a aba "Pontos de atenção").`;
+}
+
+// ---- gráficos
+function hbars(el,rows,key,onClick){
+  const mx=Math.max(1,...rows.map(r=>r[1]));
+  el.innerHTML=rows.length?rows.map(([n,v,c])=>`<div class="hbar ${key&&F[key]===n?'sel':''}" data-n="${esc(n)}" title="${esc(n)}: ${brl(v)}${c!=null?' · '+c+' contrato(s)':''}"><span class="nm">${esc(n)}</span><span class="tr"><span class="fl" style="display:block;width:${(v/mx*100).toFixed(1)}%"></span></span><span class="vl">${brlK(v)}</span></div>`).join(''):'<div class="muted">Sem dados</div>';
+  if(onClick)el.querySelectorAll('.hbar').forEach(b=>b.onclick=()=>onClick(b.dataset.n));
+}
+function chDir(D){const m={},c={};D.forEach(r=>{m[r.dir]=(m[r.dir]||0)+(r.val||0);c[r.dir]=(c[r.dir]||0)+1});
+  hbars($('#chDir'),Object.entries(m).map(([k,v])=>[k,v,c[k]]).sort((a,b)=>b[1]-a[1]),'dir',n=>setF('dir',n));}
+function chForn(D){const m={},c={};D.forEach(r=>{const k=r.forn.replace(/\.$/,'').trim();m[k]=(m[k]||0)+(r.val||0);c[k]=(c[k]||0)+1});
+  hbars($('#chForn'),Object.entries(m).map(([k,v])=>[k,v,c[k]]).sort((a,b)=>b[1]-a[1]).slice(0,10),null,n=>{$('#fQ').value=n;F.q=n;render();});}
+function chSt(D){
+  const order=['Vigente','Vence em 90 dias','Vencido','Indeterminado','Data inválida'];
+  const cnt=order.map(s=>[s,D.filter(r=>r.st===s).length]).filter(x=>x[1]);
+  const tot=D.length||1;let a=0;const R0=70,r0=44,cx=80,cy=80;
+  const arc=(s,e)=>{if(e-s>=0.9999)e=s+0.9999;const p=t=>[cx+Math.sin(t*2*Math.PI)*R0,cy-Math.cos(t*2*Math.PI)*R0],q=t=>[cx+Math.sin(t*2*Math.PI)*r0,cy-Math.cos(t*2*Math.PI)*r0];
+    const L=e-s>.5?1:0,[x1,y1]=p(s),[x2,y2]=p(e),[x3,y3]=q(e),[x4,y4]=q(s);
+    return `M${x1},${y1}A${R0},${R0} 0 ${L} 1 ${x2},${y2}L${x3},${y3}A${r0},${r0} 0 ${L} 0 ${x4},${y4}Z`;};
+  const paths=cnt.map(([s,n])=>{const st=a;a+=n/tot;return `<path d="${arc(st,a)}" fill="${COLORS[s]}" stroke="#fff" stroke-width="2" style="cursor:pointer;opacity:${F.st&&F.st!==s?.35:1}" data-s="${s}"><title>${s}: ${n}</title></path>`}).join('');
+  $('#chSt').innerHTML=`<svg width="160" height="160" viewBox="0 0 160 160">${paths}<text x="80" y="78" text-anchor="middle" font-size="24" font-weight="650" fill="#1b2430">${D.length}</text><text x="80" y="96" text-anchor="middle" font-size="11" fill="#6b7686">contratos</text></svg>
+   <div class="legend">${cnt.map(([s,n])=>`<div data-s="${s}"><i style="background:${COLORS[s]}"></i>${s} <b>${n}</b> <span class="muted">(${(n/tot*100).toFixed(0)}%)</span></div>`).join('')}</div>`;
+  $('#chSt').querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>setF('st',e.dataset.s));
+}
+function chAno(D){
+  const m={},c={};D.forEach(r=>{m[r.ano]=(m[r.ano]||0)+(r.val||0);c[r.ano]=(c[r.ano]||0)+1});
+  const ks=Object.keys(m).sort(),mx=Math.max(1,...Object.values(m));
+  $('#chAno').innerHTML=`<div class="vbars">${ks.map(k=>`<div class="vb ${F.ano===k?'sel':''}" data-a="${k}" title="${k}: ${c[k]} contrato(s) · ${brl(m[k])}"><span class="n">${c[k]} · ${brlK(m[k])}</span><span class="b" style="height:${(m[k]/mx*80).toFixed(1)}%"></span></div>`).join('')}</div><div class="vlabels">${ks.map(k=>`<span>${k}</span>`).join('')}</div>`;
+  $('#chAno').querySelectorAll('.vb').forEach(b=>b.onclick=()=>setF('ano',b.dataset.a));
+}
+function chVenc(D){
+  const L=D.filter(r=>r.dias!=null&&r.dias>=0&&r.dias<=180).sort((a,b)=>a.dias-b.dias);
+  $('#chVenc').innerHTML=L.length?L.map(r=>`<div class="li"><div><b>${esc(r.forn)}</b><div class="m">${esc(r.dir)} · vence ${fd(r.venc)}</div></div><div style="text-align:right"><span class="pill ${r.dias<=90?'p-Vence':'p-Vigente'}">${r.dias} dias</span><div class="m">${brlK(r.val||0)}</div></div></div>`).join(''):'<div class="muted">Nenhum contrato vigente vence nos próximos 180 dias nesta seleção.</div>';
+}
+
+// ---- tabela
+let sortK='val',sortD=-1;
+const COLS=[['q','Nº',0],['forn','Fornecedor',0],['dir','Diretoria',0],['val','Valor',1],['ass','Assinatura',0],['venc','Vencimento',0],['st','Status',0],['rep','Representante',0],['obj','Objeto',0]];
+function table(D){
+  const th=$('#tb thead');th.innerHTML='<tr>'+COLS.map(([k,l,n])=>`<th class="${n?'num':''}" data-k="${k}">${l}${sortK===k?(sortD>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
+  th.querySelectorAll('th').forEach(t=>t.onclick=()=>{const k=t.dataset.k;sortD=sortK===k?-sortD:(k==='val'?-1:1);sortK=k;render();});
+  const S=[...D].sort((a,b)=>{let x=a[sortK],y=b[sortK];if(sortK==='venc'){x=a.dias??(a.st==='Indeterminado'?1e9:-1e9);y=b.dias??(b.st==='Indeterminado'?1e9:-1e9);}
+    if(x==null)return 1;if(y==null)return -1;return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR'))*sortD;});
+  $('#tb tbody').innerHTML=S.map(r=>{const pc=r.st==='Vence em 90 dias'?'p-Vence':r.st==='Data inválida'?'p-Inválida':'p-'+r.st;
+    return `<tr><td>${r.q}</td><td>${esc(r.forn)}</td><td>${esc(r.dir)}</td><td class="num">${r.val!=null?brl(r.val):`<span class="muted">${esc(r.valTxt)}</span>`}</td><td>${fd(r.ass)}</td><td>${fd(r.venc)}</td>
+    <td><span class="pill ${pc}">${r.st}</span>${r.diverge?`<span class="flag" title="Planilha diz: ${esc(r.vigOrig)}">planilha: ${esc(r.vigOrig)}</span>`:''}</td><td>${esc(r.rep)}</td><td><div class="obj clip" title="Clique para expandir">${esc(r.obj)||'<span class="muted">—</span>'}</div></td></tr>`}).join('');
+  $('#tb tbody').querySelectorAll('.obj').forEach(o=>o.onclick=()=>o.classList.toggle('clip'));
+  $('#cnt').textContent=`${D.length} contrato(s) · ${brl(sum(D))} · clique no cabeçalho para ordenar`;
+}
+
+// ---- CSV
+$('#csv').onclick=()=>{
+  const D=filt(),h=['Nº','Fornecedor','Diretoria','Valor','Assinatura','Vencimento','Status recalculado','Vigência na planilha','Representante','Objeto'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=[h.map(q).join(';')].concat(D.map(r=>[r.q,r.forn,r.dir,r.val!=null?r.val.toFixed(2).replace('.',','):r.valTxt,fd(r.ass),fd(r.venc),r.st,r.vigOrig,r.rep,r.obj].map(q).join(';')));
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='contratos_filtrados.csv';a.click();
+};
+
+// ---- alertas (base completa, independente de filtro)
+function alertas(){
+  const out=[],li=(r,extra)=>`<div class="li"><div><b>${esc(r.forn)}</b><div class="m">${esc(r.dir)} · ${esc(r.obj).slice(0,90)}</div></div><div style="text-align:right">${extra}</div></div>`;
+  const ven=R.filter(r=>r.st==='Vencido').sort((a,b)=>(b.val||0)-(a.val||0));
+  out.push(`<div class="alert"><h4>${ven.length} contratos vencidos pela data de hoje (${brlK(sum(ven))})</h4><p>Confirme se foram encerrados, renovados por aditivo não registrado ou se ainda há pagamentos. Os maiores primeiro:</p><div class="list">${ven.map(r=>li(r,`<b>${brlK(r.val||0)}</b><div class="m">venceu ${fd(r.venc)} (${-r.dias} dias)</div>`)).join('')}</div></div>`);
+  const dv=R.filter(r=>r.diverge);
+  if(dv.length)out.push(`<div class="alert w"><h4>${dv.length} contrato(s) com a coluna VIGENCIA desatualizada</h4><p>A planilha marca um status, mas a data de vencimento indica outro. Exemplo: um contrato marcado como "Vigente" que já venceu.</p><div class="list">${dv.map(r=>li(r,`planilha: <b>${esc(r.vigOrig)}</b><div class="m">pela data: ${r.st} (${fd(r.venc)})</div>`)).join('')}</div></div>`);
+  const inv=R.filter(r=>r.inval);
+  if(inv.length)out.push(`<div class="alert w"><h4>${inv.length} data(s) de vencimento inválida(s)</h4><p>Datas que não existem no calendário ou estão digitadas como texto.</p><div class="list">${inv.map(r=>li(r,`vencimento: <b>${esc(r.venc)}</b>`)).join('')}</div></div>`);
+  const nv=R.filter(r=>r.val==null||r.val===0);
+  if(nv.length)out.push(`<div class="alert i"><h4>${nv.length} contrato(s) sem valor numérico</h4><p>Ficam fora das somas. Para os de valor variável, vale registrar uma estimativa anual.</p><div class="list">${nv.map(r=>li(r,`valor: <b>${esc(r.valTxt??r.val)}</b>`)).join('')}</div></div>`);
+  const ind=R.filter(r=>r.st==='Indeterminado');
+  out.push(`<div class="alert i"><h4>${ind.length} contratos com prazo indeterminado (${brlK(sum(ind))})</h4><p>Sem prazo, não há gatilho de revisão. Sugestão: definir uma data de reavaliação para cada um.</p></div>`);
+  const ms=DATA.missing;
+  out.push(`<div class="alert w"><h4>${ms.length} contrato(s) das outras abas que não aparecem no FLUXO_CONTRATOS</h4><p>Pela comparação de nomes de fornecedor, estes contratos estão nas abas "2025", "Anteriores" ou "Vencidos que ainda pagamos", mas não na base consolidada. Por isso não entram no painel. Vale conferir um a um, porque alguns podem estar lá com outro nome ou ser um contrato diferente do mesmo fornecedor.</p><div class="list">${ms.map(m=>`<div class="li"><div><b>${esc(m[1])}</b><div class="m">aba: ${esc(m[0])}${m[3]?' · assinatura '+fd(m[3]):''}</div></div><div><b>${m[2]==null?'—':brlK(m[2])}</b></div></div>`).join('')}</div></div>`);
+  const pag=DATA['Vencidos que ainda pagamos'].rows.filter(r=>r[2]);
+  out.push(`<div class="alert"><h4>Aba "Vencidos que ainda pagamos": ${pag.length} fornecedor(es)</h4><p>Pagamentos sem contrato vigente são risco de compliance e de auditoria. Prioridade: regularizar com aditivo ou encerrar.</p><div class="list">${pag.map(r=>`<div class="li"><div><b>${esc(r[2])}</b><div class="m">${esc(r[6]||'s/ diretoria')} · ${esc(r[7]||'objeto não informado')}</div></div><div style="text-align:right"><b>${typeof r[3]==='number'?brlK(r[3]):'—'}</b><div class="m">venc. ${fd(r[5])}</div></div></div>`).join('')}</div></div>`);
+  $('#alertas').innerHTML=out.join('');
+  $('#nAlert').textContent=ven.length+dv.length+inv.length;
+}
+
+// ---- abas originais
+const ABAS=['FLUXO_CONTRATOS','2025','Anteriores','Vencidos que ainda pagamos'];
+$('#fAba').innerHTML=ABAS.map(a=>`<option>${a}</option>`).join('');
+function aba(){
+  const a=DATA[$('#fAba').value];
+  $('#tbAba thead').innerHTML='<tr>'+a.hdr.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr>';
+  $('#tbAba tbody').innerHTML=a.rows.map(r=>'<tr>'+a.hdr.map((_,i)=>{const v=r[i];return typeof v==='number'&&i===3?`<td class="num">${brl(v)}</td>`:`<td>${esc(fd(v)==='—'?'':fd(v))}</td>`}).join('')+'</tr>').join('');
+  $('#abaInfo').textContent=a.rows.length+' linha(s), exatamente como estão na planilha';
+}
+$('#fAba').oninput=aba;
+
+function render(){const D=filt();kpis(D);insight(D);chDir(D);chSt(D);chForn(D);chAno(D);chVenc(D);table(D);}
+render();alertas();aba();
+})();
+</script>
+</body>
+</html>
